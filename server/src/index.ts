@@ -173,9 +173,12 @@ async function main() {
   // prevent the server from accepting requests — manual triggers via
   // /api/sleep-agent/trigger still work even if the scheduler didn't arm.
   try {
-    sleepAgent().startScheduler();
+    // LOKYY_SLEEP_IDLE_MINUTES drosselt den NREM-Idle-Lauf (Standard 30).
+    const idleEnv = Number.parseInt(process.env.LOKYY_SLEEP_IDLE_MINUTES ?? "", 10);
+    const idleMinutes = Number.isFinite(idleEnv) && idleEnv >= 5 ? idleEnv : 30;
+    sleepAgent().startScheduler({ idleMinutes });
     console.log(
-      "[lokyy-brain] sleep-agent scheduler armed (idle=nrem/30min, nightly=rem/03:00, weekly=lint/So 04:30)",
+      `[lokyy-brain] sleep-agent scheduler armed (idle=nrem/${idleMinutes}min, nightly=rem/03:00, weekly=lint/So 04:30)`,
     );
   } catch (err) {
     console.warn(
